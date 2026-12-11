@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+node_modules/
+dist/
+.DS_Store
+.idea/
+.vscode/
