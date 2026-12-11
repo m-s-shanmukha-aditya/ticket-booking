@@ -24,3 +24,7 @@ class NotBookingOwner(DomainError):
 
 class BookingAlreadyCancelled(DomainError):
     """Raised when cancellation is requested for an already cancelled booking."""
+
+
+class InvalidToken(DomainError):
+    """Raised when an access token is invalid or cannot be trusted."""
