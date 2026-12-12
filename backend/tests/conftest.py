@@ -11,17 +11,20 @@ from sqlalchemy.orm import Session
 
 @pytest.fixture(scope="session")
 def engine() -> Generator[Engine, None, None]:
+    import app.models  # noqa: F401  (registers every table on Base.metadata)
     from app.config import get_settings
-    from app.database import make_engine
-    from app.models import Base
+    from app.database import Base, make_engine
 
     settings = get_settings()
-    database_url = make_url(settings.test_database_url)
-    assert database_url.database and database_url.database.endswith("_test"), (
-        "test_database_url must point to a database whose name ends with '_test'"
-    )
+    database_name = make_url(settings.test_database_url).database or ""
+    if not database_name.endswith("_test"):
+        pytest.exit(
+            f"Refusing to run: test database '{database_name}' must end with '_test'",
+            returncode=2,
+        )
 
     database_engine = make_engine(settings.test_database_url)
+    Base.metadata.drop_all(database_engine)  # clear leftovers from a crashed run
     Base.metadata.create_all(database_engine)
     try:
         yield database_engine
@@ -33,7 +36,7 @@ def engine() -> Generator[Engine, None, None]:
 @pytest.fixture
 def db_session(engine: Engine) -> Generator[Session, None, None]:
     from app.database import make_session_factory
-    from app.models import Base
+    from app.database import Base
 
     session = make_session_factory(engine)()
     try:
