@@ -140,8 +140,8 @@ def test_my_bookings_returns_only_callers_bookings_newest_first(
 
     first_user = db_session.query(User).filter_by(email="first@example.com").one()
     second_user = db_session.query(User).filter_by(email="second@example.com").one()
-    first_event = make_event(code="FIRST")
-    second_event = make_event(code="SECOND")
+    first_event = make_event(code="FIRST", name="First Event", venue="First Venue")
+    second_event = make_event(code="SECOND", name="Second Event", venue="Second Venue")
     other_event = make_event(code="OTHER")
     older = make_booking(
         user=first_user,
@@ -161,6 +161,49 @@ def test_my_bookings_returns_only_callers_bookings_newest_first(
 
     assert response.status_code == 200
     assert [booking["id"] for booking in response.json()] == [newer.id, older.id]
+    assert other.id not in [booking["id"] for booking in response.json()]
+    nested_event = response.json()[0]["event"]
+    assert set(nested_event) == {
+        "id", "code", "name", "venue", "starts_at"
+    }
+    assert nested_event["id"] == second_event.id
+    assert nested_event["code"] == second_event.code
+    assert nested_event["name"] == second_event.name
+    assert nested_event["venue"] == second_event.venue
+    assert datetime.fromisoformat(
+        nested_event["starts_at"].replace("Z", "+00:00")
+    ) == second_event.starts_at
+
+
+def test_my_bookings_include_nested_event_after_it_has_started(
+    client, register_and_login, db_session, make_user, make_event, make_booking
+):
+    headers = register_and_login(email="past-event-owner@example.com")
+    from app.models import User
+
+    user = db_session.query(User).filter_by(email="past-event-owner@example.com").one()
+    event = make_event(
+        code="PAST-EVENT",
+        name="Past Event",
+        venue="Old Venue",
+        starts_at=datetime.now(timezone.utc) - timedelta(days=1),
+    )
+    booking = make_booking(user=user, event=event)
+    db_session.add_all([event, booking])
+    db_session.commit()
+
+    response = client.get("/api/bookings/me", headers=headers)
+
+    assert response.status_code == 200
+    nested_event = response.json()[0]["event"]
+    assert set(nested_event) == {"id", "code", "name", "venue", "starts_at"}
+    assert nested_event["id"] == event.id
+    assert nested_event["code"] == "PAST-EVENT"
+    assert nested_event["name"] == "Past Event"
+    assert nested_event["venue"] == "Old Venue"
+    assert datetime.fromisoformat(
+        nested_event["starts_at"].replace("Z", "+00:00")
+    ) == event.starts_at
 
 
 def test_cancel_checks_missing_owner_status_then_event_time_in_order(
