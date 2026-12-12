@@ -32,3 +32,31 @@ class BookingAlreadyCancelled(DomainError):
 
 class InvalidToken(DomainError):
     """Raised when an access token is invalid or cannot be trusted."""
+
+
+class EventNotFound(DomainError):
+    """Raised when an event does not exist."""
+
+
+class BookingNotFound(DomainError):
+    """Raised when a booking does not exist."""
+
+
+class DuplicateEventCode(DomainError):
+    """Raised when an event code is already in use."""
+
+
+class EventHasBookings(DomainError):
+    """Raised when deleting an event that has booking history."""
+
+
+class InvalidCredentials(DomainError):
+    """Raised when an email/password pair cannot be authenticated."""
+
+
+class AdminRequired(DomainError):
+    """Raised when an administrator-only operation is attempted by a user."""
+
+
+class InvalidInput(DomainError):
+    """Raised when normalized service input is empty or otherwise malformed."""
