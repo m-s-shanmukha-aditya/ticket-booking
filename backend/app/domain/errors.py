@@ -2,6 +2,10 @@ class DomainError(Exception):
     """Base class for expected business-rule failures."""
 
 
+class EmailAlreadyRegistered(DomainError):
+    """Raised when an email address is already registered."""
+
+
 class InvalidTicketCount(DomainError):
     """Raised when the requested ticket count is not a positive whole number."""
 
