@@ -256,39 +256,52 @@ def test_search_applies_each_filter_and_combines_them(
         starts_at=datetime(2030, 6, 15, 18, tzinfo=timezone.utc),
         price=Decimal("25.00"),
     )
-    distractor = make_event(
-        code="DISTRACTOR",
+    early = make_event(
+        code="EARLY",
         name="Jazz Night",
         venue="South Arena",
         category=Category.SPORTS,
         starts_at=datetime(2028, 6, 15, 18, tzinfo=timezone.utc),
         price=Decimal("10.00"),
     )
-    db_session.add_all([target, distractor])
+    late = make_event(
+        code="LATE",
+        name="Jazz Night",
+        venue="South Arena",
+        category=Category.SPORTS,
+        starts_at=datetime(2032, 6, 15, 18, tzinfo=timezone.utc),
+        price=Decimal("90.00"),
+    )
+    db_session.add_all([target, early, late])
     db_session.commit()
 
     filters = [
-        {"name": "cObAlT"},
-        {"venue": "nOrTh"},
-        {"category": "concert"},
-        {"date_from": "2030-06-01T00:00:00+00:00"},
-        {"date_to": "2030-06-30T23:59:59+00:00"},
-        {"price_min": "25"},
-        {"price_max": "25"},
-        {
-            "name": "cobalt",
-            "venue": "north",
-            "category": "concert",
-            "date_from": "2030-06-01T00:00:00+00:00",
-            "date_to": "2030-06-30T23:59:59+00:00",
-            "price_min": "25",
-            "price_max": "25",
-        },
+        ({"name": "cObAlT"}, {target.id}),
+        ({"venue": "nOrTh"}, {target.id}),
+        ({"category": "concert"}, {target.id}),
+        ({"date_from": "2030-06-01T00:00:00+00:00"}, {target.id, late.id}),
+        ({"date_to": "2030-06-30T23:59:59+00:00"}, {target.id, early.id}),
+        ({"price_min": "25"}, {target.id, late.id}),
+        ({"price_max": "25"}, {target.id, early.id}),
+        (
+            {
+                "name": "cobalt",
+                "venue": "north",
+                "category": "concert",
+                "date_from": "2030-06-01T00:00:00+00:00",
+                "date_to": "2030-06-30T23:59:59+00:00",
+                "price_min": "25",
+                "price_max": "25",
+            },
+            {target.id},
+        ),
     ]
-    for query in filters:
+    for query, expected_ids in filters:
         response = client.get("/api/events/search", params=query, headers=headers)
         assert response.status_code == 200, (query, response.text)
-        assert [event["id"] for event in response.json()] == [target.id]
+        assert {event["id"] for event in response.json()} == expected_ids, (
+            f"query failed: {query}"
+        )
 
     no_match = client.get(
         "/api/events/search",
