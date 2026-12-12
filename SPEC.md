@@ -31,12 +31,12 @@
 | DELETE | /api/events/{id} | admin | 204 |
 | POST | /api/events/{id}/book | logged in | 201, body `{"tickets": n}`, returns the booking |
 | POST | /api/events/{id}/add-seats | admin | 200, body `{"seats": n}`, returns the event |
-| GET | /api/bookings/me | logged in | 200, newest first |
+| GET | /api/bookings/me | logged in | 200, returns each booking with a nested event summary `{id, code, name, venue, starts_at}` |
 | POST | /api/bookings/{id}/cancel | owner only | 200, returns the booking |
 
 Search filters (all optional, combined with AND): `name` and `venue` (partial, case-insensitive), `category` (exact), `date_from`, `date_to`, `price_min`, `price_max`. `price_min > price_max` or `date_from > date_to` returns 422. `/events/search` is registered before `/events/{id}`.
 
-A booking is returned as `{id, event_id, user_id, tickets, total_price, booked_at, status}`.
+A booking is returned as `{id, event_id, user_id, tickets, total_price, booked_at, status}`. GET /api/bookings/me additionally includes a nested event summary `{id, code, name, venue, starts_at}` on each booking; book and cancel responses don't.
 
 ## Business rules
 1. Event code is unique. Creating or updating an event to a code already used by another event is rejected with 409 and a clear message. Updating an event while keeping its own code is allowed.
