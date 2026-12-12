@@ -23,3 +23,15 @@ class BookingResponse(ORMModel):
     total_price: Decimal
     booked_at: datetime
     status: BookingStatus
+
+
+class EventSummaryResponse(ORMModel):
+    id: int
+    code: str
+    name: str
+    venue: str
+    starts_at: datetime
+
+
+class MyBookingResponse(BookingResponse):
+    event: EventSummaryResponse
