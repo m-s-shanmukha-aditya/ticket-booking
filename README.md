@@ -17,17 +17,17 @@ A full-stack event ticket booking app, built test-first as a take-home assessmen
 
 ## Screenshots
 
-| Events and search | Booking dialog |
+| Login | Events and search |
 |---|---|
-| ![Search](docs/images/04-events-search.png) | ![Booking](docs/images/05-booking-dialog.png) |
+| ![Login](docs/images/01-login.png) | ![Search](docs/images/04-events-search.png) |
 
-| My bookings | Admin |
+| Booking dialog | My bookings |
 |---|---|
-| ![My bookings](docs/images/07-my-bookings.png) | ![Admin](docs/images/08-admin.png) |
+| ![Booking](docs/images/05-booking-dialog.png) | ![My bookings](docs/images/07-my-bookings.png) |
 
-| Mobile |
-|---|
-| ![Mobile](docs/images/10-mobile.png) |
+| Admin | Mobile |
+|---|---|
+| ![Admin](docs/images/08-admin.png) | ![Mobile](docs/images/10-mobile.png) |
 
 ## Tech stack
 
